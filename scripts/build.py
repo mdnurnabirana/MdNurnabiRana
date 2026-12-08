@@ -214,7 +214,7 @@ body += (f'<g transform="translate({CX} {CY})"><g>'
          + T(0, 10, "</>", size=28, fill=BG, weight=800, extra='text-anchor="middle"') + "</g></g>")
 body += (f'<text x="36" y="{CY}" transform="rotate(-90 36 {CY})" class="m" font-size="12" fill="{DIM}" letter-spacing="3" text-anchor="middle">21 SKILLS · THREE ORBITS · SLOW DRIFT</text>'
          + f'<text x="1164" y="{CY}" transform="rotate(90 1164 {CY})" class="m" font-size="12" fill="{DIM}" letter-spacing="3" text-anchor="middle">OPEN TO SOFTWARE &amp; RESEARCH ROLES</text>')
-save("tech", 1200, 560, body,
+save("tech-orbit", 1200, 560, body,
      "My tech: three orbits of skills — TypeScript, React.js, Next.js, Node.js, PostgreSQL; JavaScript, Tailwind CSS, Python, Express.js, MongoDB, Redux, GitHub; C, C++, HTML5, CSS3, PHP, Laravel, MySQL, Context API, Git.")
 
 

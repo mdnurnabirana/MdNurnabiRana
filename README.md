@@ -12,7 +12,7 @@
 <img src="img/heatmap.svg" width="100%" alt="Contributions per day, last 6 months">
 <img src="img/months.svg" width="100%" alt="Contributions per month, last 12 months">
 <img src="img/terminal.svg" width="100%" alt="whoami: software engineer, AI/ML and NMT researcher, open to roles">
-<img src="img/tech.svg" width="100%" alt="My tech: TypeScript, JavaScript, Python, React, Next.js, Node.js, PostgreSQL, MongoDB">
+<img src="img/tech-orbit.svg" width="100%" alt="My tech: TypeScript, JavaScript, Python, React, Next.js, Node.js, PostgreSQL, MongoDB">
 
 <p>
   <a href="https://github.com/mdnurnabirana/Brainy-Study-Copilot"><img src="img/brainy.svg" width="49%" alt="Brainy Study Copilot"></a>

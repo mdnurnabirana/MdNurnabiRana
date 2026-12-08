@@ -146,64 +146,77 @@ save("terminal", 1200, 468, body,
      "whoami: nurnabi, software engineer, AI/ML and NMT researcher. CSE graduate of Premier University Chattogram, CGPA 3.92/4.00. Previously junior software engineer at Clickless and AI/ML and MERN instructor at PUCC. Open to software engineering, AI/ML and NMT research roles.",
      extra_css=term_css)
 
-# ---------- My tech: three infinite marquee lanes with icon tiles ----------
-def chip(x, y, name, abbr, bgc, ink):
-    w = 70 + int(len(name) * 9.2)
-    fs = 11 if len(abbr) <= 2 else 9
-    return (R(x, y, w, 48, CARD, "#2c2c34", 24)
-            + R(x + 11, y + 11, 26, 26, bgc, None, 7)
-            + T(x + 24, y + 28, abbr, cls="s", size=fs, fill=ink, weight=800, extra='text-anchor="middle"')
-            + T(x + 48, y + 30, name, size=16, fill=INK, weight=600)), w
+# ---------- My tech: three slow orbits of real brand icons (Simple Icons, fetched at build time) ----------
+ICON_OVERRIDE_FILL = {"nextdotjs": "#f1f1ec", "github": "#f1f1ec", "express": "#f1f1ec"}
+_icon_cache = {}
 
-LANES = [
-    ("PROGRAMMING LANGUAGES", 118, False, [
-        ("C", "C", "#649ad2", "#0e0e11"), ("C++", "C++", "#00599c", "#f1f1ec"),
-        ("Python", "Py", "#3776ab", "#f1f1ec"), ("JavaScript", "JS", "#f7df1e", "#0e0e11"),
-        ("TypeScript", "TS", "#3178c6", "#f1f1ec")]),
-    ("FRONTEND · STATE", 200, True, [
-        ("HTML5", "<>", "#e34f26", "#f1f1ec"), ("CSS3", "#", "#1572b6", "#f1f1ec"),
-        ("Tailwind CSS", "TW", "#06b6d4", "#0e0e11"), ("React.js", "Re", "#61dafb", "#0e0e11"),
-        ("Next.js", "N", "#f1f1ec", "#0e0e11"), ("Redux", "Rx", "#764abc", "#f1f1ec"),
-        ("Context API", "Cx", "#61dafb", "#0e0e11")]),
-    ("BACKEND · DATABASES · TOOLS", 282, False, [
-        ("Node.js", "N", "#5fa04e", "#0e0e11"), ("Express.js", "Ex", "#f1f1ec", "#0e0e11"),
-        ("PHP", "php", "#777bb4", "#f1f1ec"), ("Laravel", "L", "#ff2d20", "#f1f1ec"),
-        ("MySQL", "My", "#00758f", "#f1f1ec"), ("PostgreSQL", "Pg", "#336791", "#f1f1ec"),
-        ("MongoDB", "M", "#47a248", "#0e0e11"), ("Git", "G", "#f05032", "#f1f1ec"),
-        ("GitHub", "Gh", "#f1f1ec", "#0e0e11")]),
+def brand_icon(slug):
+    if slug in _icon_cache:
+        return _icon_cache[slug]
+    result = None
+    try:
+        svg = urllib.request.urlopen(
+            urllib.request.Request(f"https://cdn.simpleicons.org/{slug}", headers={"User-Agent": "profile-builder"}),
+            timeout=15).read().decode()
+        ds = re.findall(r'd="([^"]+)"', svg)
+        m = re.search(r'fill="(#[0-9A-Fa-f]+)"', svg)
+        fill = ICON_OVERRIDE_FILL.get(slug) or (m.group(1) if m else "#f1f1ec")
+        if ds:
+            result = (fill, ds)
+    except Exception as e:
+        print(f"icon fetch failed for {slug}: {e}")
+    _icon_cache[slug] = result
+    return result
+
+def orbit_node(name, slug, dur, ring_clockwise, angle, show_label=True):
+    icon = brand_icon(slug)
+    if icon:
+        fill, ds = icon
+        glyph = ('<g transform="translate(-12 -12)">'
+                 + "".join(f'<path d="{d}" fill="{fill}"/>' for d in ds) + "</g>")
+    else:  # offline fallback: first two letters on a yellow tile
+        glyph = (R(-13, -13, 26, 26, YEL, None, 7)
+                 + T(0, 5, name[:2].upper(), size=12, fill=BG, weight=800, extra='text-anchor="middle"'))
+    # counter-rotate by -(placement angle) plus the opposite of the ring spin: icon ends up upright at all times
+    frm, to = (f"{-angle:.1f} 0 0", f"{-angle - 360:.1f} 0 0") if ring_clockwise else (f"{-angle:.1f} 0 0", f"{-angle + 360:.1f} 0 0")
+    return ('<circle cx="0" cy="0" r="24" fill="#15151a" stroke="#2c2c34"/>'
+            + f'<g><animateTransform attributeName="transform" type="rotate" from="{frm}" to="{to}" dur="{dur}s" repeatCount="indefinite"/>{glyph}'
+            + (T(0, 40, name, cls="m", size=11, fill=MUTED, extra='text-anchor="middle"') if show_label else "") + "</g>")  # label inside the counter-rotating group: always horizontal
+
+CX, CY = 600, 268
+RINGS = [  # radius, duration (s, ~17px/s tangential), clockwise, start angle, skills
+    (92, 34, True, -90, [("TypeScript", "typescript"), ("React.js", "react"), ("Next.js", "nextdotjs"),
+                         ("Node.js", "nodedotjs"), ("PostgreSQL", "postgresql")]),
+    (156, 56, False, 20, [("JavaScript", "javascript"), ("Tailwind CSS", "tailwindcss"), ("Python", "python"),
+                          ("Express.js", "express"), ("MongoDB", "mongodb"), ("Redux", "redux"), ("GitHub", "github")]),
+    (218, 80, True, 65, [("C", "c"), ("C++", "cplusplus"), ("HTML5", "html5"), ("CSS3", "css"), ("PHP", "php"),
+                         ("Laravel", "laravel"), ("MySQL", "mysql"), ("Context API", "react"), ("Git", "git")]),
 ]
 body = (T(48, 72, "My tech", size=34, weight=800, extra='letter-spacing="-1" class="s up"')
-        + T(1152, 70, "22 skills · scrolls forever", cls="m", size=14, fill=DIM,
-            extra='text-anchor="end" class="m up" style="animation-delay:.15s"'))
-tech_css = ""
-for li, (label, y, reverse, skills) in enumerate(LANES):
-    widths, seq_w = [], 0
-    for name, *_ in skills:
-        w = 70 + int(len(name) * 9.2)
-        widths.append(w)
-        seq_w += w + 14  # distance between the starts of consecutive copies
-    dur = seq_w / 110
-    anim = f"sl{li}"
-    tech_css += (f".{anim}{{animation:{anim} {dur:.1f}s linear infinite"
-                 + (" reverse" if reverse else "") + "}"
-                 f"@keyframes {anim}{{to{{transform:translateX(-{seq_w}px)}}}}")
-    body += T(48, y - 12, label, cls="m", size=13, fill=MUTED, weight=600,
-              extra=f'letter-spacing=".5" class="m up" style="animation-delay:{0.15 + li * 0.1:.2f}s"')
-    track, x = "", 48
-    for _ in range(3):  # 3 copies tiled end-to-end: seamless loop at any shift
-        for (name, abbr, bgc, ink), w in zip(skills, widths):
-            chip_svg, _ = chip(x, y, name, abbr, bgc, ink)
-            track += chip_svg
-            x += w + 14
-    body += f'<g class="up" style="animation-delay:{0.2 + li * 0.1:.2f}s"><g class="{anim}">{track}</g></g>'
-body += ('<defs><linearGradient id="fd" x1="0" y1="0" x2="1" y2="0">'
-         f'<stop offset="0" stop-color="{BG}"/><stop offset=".07" stop-color="{BG}" stop-opacity="0"/>'
-         f'<stop offset=".93" stop-color="{BG}" stop-opacity="0"/><stop offset="1" stop-color="{BG}"/>'
-         '</linearGradient></defs>'
-         + "".join(f'<rect x="0" y="{yy - 4}" width="1200" height="56" fill="url(#fd)"/>' for yy in (118, 200, 282)))
-save("tech", 1200, 372, body,
-     "My tech: C, C++, Python, JavaScript, TypeScript. HTML5, CSS3, Tailwind CSS, React.js, Next.js, Redux, Context API. Node.js, Express.js, PHP, Laravel, MySQL, PostgreSQL, MongoDB, Git, GitHub.",
-     extra_css=tech_css)
+        + T(1152, 70, "21 skills · three orbits", cls="m", size=14, fill=DIM,
+            extra='text-anchor="end" class="m up" style="animation-delay:.15s"')
+        + f'<text x="{CX}" y="{CY + 62}" class="s" font-size="190" font-weight="800" letter-spacing="-6" fill="none" stroke="#1b1b21" text-anchor="middle">stack</text>')
+for r in (92, 156, 218):
+    body += f'<circle cx="{CX}" cy="{CY}" r="{r}" fill="none" stroke="#26262d" stroke-dasharray="1 7"/>'
+for ri, (r, dur, clockwise, start, skills) in enumerate(RINGS):
+    sf, st = (f"0 {CX} {CY}", f"360 {CX} {CY}") if clockwise else (f"360 {CX} {CY}", f"0 {CX} {CY}")
+    items = ""
+    for i, (name, slug) in enumerate(skills):
+        a = start + i * 360 / len(skills)
+        items += (f'<g transform="translate({CX} {CY}) rotate({a:.1f}) translate(0 {-r})">'
+                  + orbit_node(name, slug, dur, clockwise, a, show_label=r > 100) + "</g>")
+    body += (f'<g class="up" style="animation-delay:{0.15 + ri * 0.12:.2f}s">'
+             + f'<g><animateTransform attributeName="transform" type="rotate" from="{sf}" to="{st}" dur="{dur}s" repeatCount="indefinite"/>{items}</g></g>')
+body += (f'<g transform="translate({CX} {CY})"><g>'
+         '<animateTransform attributeName="transform" type="scale" values="1;1.05;1" dur="4s" repeatCount="indefinite"/>'
+         + f'<circle cx="0" cy="0" r="62" fill="none" stroke="{YEL}" stroke-opacity=".35" stroke-dasharray="2 5"/>'
+         + R(-48, -48, 96, 96, YEL, None, 28)
+         + T(0, 10, "</>", size=28, fill=BG, weight=800, extra='text-anchor="middle"') + "</g></g>")
+body += (f'<text x="36" y="{CY}" transform="rotate(-90 36 {CY})" class="m" font-size="12" fill="{DIM}" letter-spacing="3" text-anchor="middle">21 SKILLS · THREE ORBITS · SLOW DRIFT</text>'
+         + f'<text x="1164" y="{CY}" transform="rotate(90 1164 {CY})" class="m" font-size="12" fill="{DIM}" letter-spacing="3" text-anchor="middle">OPEN TO SOFTWARE &amp; RESEARCH ROLES</text>')
+save("tech", 1200, 560, body,
+     "My tech: three orbits of skills — TypeScript, React.js, Next.js, Node.js, PostgreSQL; JavaScript, Tailwind CSS, Python, Express.js, MongoDB, Redux, GitHub; C, C++, HTML5, CSS3, PHP, Laravel, MySQL, Context API, Git.")
+
 
 # ---------- Live GitHub data ----------
 token = os.environ.get("GITHUB_TOKEN")

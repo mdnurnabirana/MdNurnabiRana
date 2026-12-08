@@ -42,8 +42,8 @@ body = ('<g class="up" transform="translate(40,52) scale(.72)">'
         '<text x="100" y="132" class="s" font-size="84" font-weight="800" fill="#f1f1ec" text-anchor="middle">R</text>'
         '<circle cx="136" cy="148" r="7" fill="#fff500"/></g>')
 body += (f'<text x="206" y="118" class="s up" font-size="68" font-weight="800" letter-spacing="-2.4" fill="{INK}">Hi, I\'m</text>'
-         + R(412, 60, 312, 76, YEL, YEL, 12, 'class="up" style="animation-delay:.2s"')
-         + f'<text x="426" y="118" class="s up" font-size="68" font-weight="800" letter-spacing="-2.4" fill="{BG}" style="animation-delay:.2s">Nurnabi</text>'
+         + R(444, 60, 312, 76, YEL, YEL, 12, 'class="up" style="animation-delay:.2s"')
+         + f'<text x="458" y="118" class="s up" font-size="68" font-weight="800" letter-spacing="-2.4" fill="{BG}" style="animation-delay:.2s">Nurnabi</text>'
          + T(208, 176, "Software engineer building web apps, with AI/ML and NMT research.", size=22, fill="#b9b9c0", extra='class="s up" style="animation-delay:.3s"'))
 x = 208
 for i, label in enumerate(["full-stack developer", "AI/ML enthusiast", "NMT researcher", "665+ problems solved"]):
@@ -145,6 +145,30 @@ term_css += "@keyframes ty{from{clip-path:inset(0 100% 0 0)}}"
 save("terminal", 1200, 468, body,
      "whoami: nurnabi, software engineer, AI/ML and NMT researcher. CSE graduate of Premier University Chattogram, CGPA 3.92/4.00. Previously junior software engineer at Clickless and AI/ML and MERN instructor at PUCC. Open to software engineering, AI/ML and NMT research roles.",
      extra_css=term_css)
+
+# ---------- My tech ----------
+body = T(48, 72, "My tech", size=34, weight=800, extra='letter-spacing="-1" class="s up"')
+delay, y = 0.10, 100
+for label, skills in [
+        ("PROGRAMMING", ["C", "C++", "Python", "JavaScript", "TypeScript"]),
+        ("FRONTEND", ["HTML5", "CSS3", "Tailwind CSS", "React.js", "Next.js"]),
+        ("BACKEND", ["Node.js", "Express.js", "PHP", "Laravel"]),
+        ("DATABASES", ["MySQL", "PostgreSQL", "MongoDB"]),
+        ("STATE", ["Redux", "Context API"]),
+        ("VERSION CONTROL", ["Git", "GitHub"])]:
+    body += T(48, y + 23, label, cls="m", size=14, fill=MUTED, weight=600,
+              extra=f'letter-spacing=".5" class="m up" style="animation-delay:{delay:.2f}s"')
+    x = 272
+    for s in skills:
+        w = 30 + int(len(s) * 8.6)
+        body += (f'<g class="pop" style="animation-delay:{delay:.2f}s">'
+                 + R(x, y, w, 36, CARD, "#2c2c34", 18)
+                 + T(x + 15, y + 23, s, cls="m", size=14) + "</g>")
+        x, delay = x + w + 10, delay + 0.05
+    y += 52
+save("tech", 1200, 440, body,
+     "My tech: C, C++, Python, JavaScript, TypeScript. HTML5, CSS3, Tailwind CSS, React.js, Next.js. Node.js, Express.js, PHP, Laravel. MySQL, PostgreSQL, MongoDB. Redux, Context API. Git and GitHub.",
+     extra_css=".pop{transform-box:fill-box;transform-origin:center;animation:pop .45s cubic-bezier(.34,1.56,.64,1) both}@keyframes pop{from{opacity:0;transform:scale(.4)}}")
 
 # ---------- Live GitHub data ----------
 token = os.environ.get("GITHUB_TOKEN")

@@ -12,6 +12,7 @@
 <img src="img/heatmap.svg" width="100%" alt="Contributions per day, last 6 months">
 <img src="img/months.svg" width="100%" alt="Contributions per month, last 12 months">
 <img src="img/terminal.svg" width="100%" alt="whoami: software engineer, AI/ML and NMT researcher, open to roles">
+<img src="img/tech.svg" width="100%" alt="My tech: TypeScript, JavaScript, Python, React, Next.js, Node.js, PostgreSQL, MongoDB">
 
 <p>
   <a href="https://github.com/mdnurnabirana/Brainy-Study-Copilot"><img src="img/brainy.svg" width="49%" alt="Brainy Study Copilot"></a>
@@ -26,5 +27,3 @@
   <a href="https://www.codechef.com/users/binary_brawler">CodeChef</a> |
   <a href="https://codeforces.com/profile/The_Binary_Brawler">Codeforces</a>
 </p>
-
-<p align="center"><sub>Inspired by the <a href="https://iberezh.site">iberezh.site</a> style · numbers redrawn every night by a GitHub Action</sub></p>

@@ -1,68 +1,163 @@
-import json, os, datetime as dt, urllib.request
+import json, os, re, datetime as dt, urllib.request
 from html import escape
 
 USER = "mdnurnabirana"
-NAVY, PANEL, TEAL, AMBER, WHITE, MUTED = "#10263B", "#183550", "#2BB3A3", "#F2A541", "#F6F8FA", "#9DB2C6"
-FONT = "'Segoe UI',Ubuntu,'Noto Sans Bengali',Helvetica,Arial,sans-serif"
+BG, PANEL, CARD, BORDER, INK, MUTED, DIM, YEL = "#0e0e11", "#121217", "#15151a", "#26262d", "#f1f1ec", "#9d9da5", "#7f7f88", "#fff500"
+SANS = "-apple-system,'Segoe UI',Helvetica,Arial,sans-serif"
+MONO = "ui-monospace,'Cascadia Mono',Consolas,Menlo,monospace"
 os.makedirs("img", exist_ok=True)
 
-def text(x, y, s, size=16, fill=WHITE, weight=400, extra=""):
-    return f'<text x="{x}" y="{y}" font-size="{size}" fill="{fill}" font-weight="{weight}" {extra}>{escape(str(s))}</text>'
+BASE_CSS = (
+    f".s{{font-family:{SANS}}}.m{{font-family:{MONO}}}"
+    ".up{animation:up .7s cubic-bezier(.2,.8,.2,1) both}@keyframes up{from{opacity:0;transform:translateY(12px)}}"
+)
+REDUCED = "@media (prefers-reduced-motion:reduce){*{animation:none!important}}"
 
-def rect(x, y, w, h, fill=PANEL, r=10, extra=""):
-    return f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{r}" fill="{fill}" {extra}/>'
+def T(x, y, s, cls="s", size=16, fill=INK, weight=400, extra=""):
+    m = re.search(r'class="([^"]*)"', extra)  # allow extra='class="s up" style=...' without duplicating the attribute
+    if m:
+        cls, extra = m.group(1), extra.replace(m.group(0), "")
+    return (f'<text x="{x}" y="{y}" class="{cls}" font-size="{size}" font-weight="{weight}" '
+            f'fill="{fill}" {extra}>{escape(str(s))}</text>')
 
-def save(name, w, h, body, bg=NAVY):
+def R(x, y, w, h, fill=CARD, stroke=BORDER, r=16, extra=""):
+    st = f' stroke="{stroke}"' if stroke else ""
+    return f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{r}" fill="{fill}"{st} {extra}/>'
+
+def save(name, w, h, body, aria, extra_css="", panel=True):
+    style = BASE_CSS + extra_css + REDUCED
+    if panel:
+        body = (f'<defs><pattern id="g" width="22" height="22" patternUnits="userSpaceOnUse">'
+                f'<circle cx="2" cy="2" r="1.2" fill="#1e1e25"/></pattern></defs>'
+                f'<rect width="{w}" height="{h}" rx="22" fill="{BG}"/>'
+                f'<rect width="{w}" height="{h}" rx="22" fill="url(#g)"/>'
+                f'<rect x=".5" y=".5" width="{w - 1}" height="{h - 1}" rx="21.5" fill="none" stroke="{BORDER}"/>' + body)
     with open(f"img/{name}.svg", "w", encoding="utf-8") as f:
-        f.write(f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" '
-                f'font-family="{FONT}">{rect(0, 0, w, h, bg, 14)}{body}</svg>')
+        f.write(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}" '
+                f'role="img" aria-label="{escape(aria, quote=True)}"><style>{style}</style>{body}</svg>')
 
-# Hero
-body = (text(40, 78, "Md. Nurnabi Rana", 44, weight=700)
-        + text(40, 114, "Software engineer building web apps, with AI/ML and NMT research.", 20, MUTED))
-for x, w, label in [(40, 200, "React and Next.js"), (256, 200, "Node and Express"), (472, 240, "665+ problems solved")]:
-    body += rect(x, 146, w, 42) + text(x + w / 2, 173, label, 16, TEAL, 600, 'text-anchor="middle"')
-save("hero", 900, 220, body)
+# ---------- Hero ----------
+body = ('<g class="up" transform="translate(40,52) scale(.72)">'
+        '<path d="M46 18 H154 V122 C154 152 130 170 100 182 C70 170 46 152 46 122 Z" fill="none" stroke="#f1f1ec" stroke-width="9"/>'
+        '<text x="100" y="132" class="s" font-size="84" font-weight="800" fill="#f1f1ec" text-anchor="middle">R</text>'
+        '<circle cx="136" cy="148" r="7" fill="#fff500"/></g>')
+body += (f'<text x="206" y="118" class="s up" font-size="68" font-weight="800" letter-spacing="-2.4" fill="{INK}">Hi, I\'m</text>'
+         + R(412, 60, 312, 76, YEL, YEL, 12, 'class="up" style="animation-delay:.2s"')
+         + f'<text x="426" y="118" class="s up" font-size="68" font-weight="800" letter-spacing="-2.4" fill="{BG}" style="animation-delay:.2s">Nurnabi</text>'
+         + T(208, 176, "Software engineer building web apps, with AI/ML and NMT research.", size=22, fill="#b9b9c0", extra='class="s up" style="animation-delay:.3s"'))
+x = 208
+for i, label in enumerate(["full-stack developer", "AI/ML enthusiast", "NMT researcher", "665+ problems solved"]):
+    w = 30 + int(len(label) * 8.6)
+    stroke = YEL if i == 0 else "#2c2c34"
+    body += (f'<g class="up" style="animation-delay:{0.45 + i * 0.08:.2f}s">'
+             + R(x, 214, w, 36, CARD, stroke, 18)
+             + T(x + 15, 237, label, cls="m", size=14) + "</g>")
+    x += w + 12
+body += (f'<g class="st"><g transform="rotate(-4 1043 69)">'
+         + R(958, 44, 170, 50, YEL, YEL, 10)
+         + T(1043, 76, "open to work", cls="m", size=19, fill=BG, weight=700, extra='text-anchor="middle"') + "</g></g>")
+save("hero", 1200, 300, body,
+     "Hi, I'm Nurnabi. Md. Nurnabi Rana — software engineer building web apps, with AI/ML and NMT research.",
+     extra_css=".st{transform-box:fill-box;transform-origin:center;animation:st .6s cubic-bezier(.34,1.56,.64,1) .7s both}@keyframes st{from{opacity:0;transform:rotate(-14deg) scale(.6)}}")
 
-# Buttons
-for name, label, color in [("portfolio", "Portfolio", TEAL), ("linkedin", "LinkedIn", "#0A66C2"),
-                           ("email", "Email me", AMBER), ("resume", "Resume", PANEL), ("kaggle", "Kaggle", PANEL)]:
-    ink = NAVY if color in (TEAL, AMBER) else WHITE
-    save(f"btn-{name}", 140, 42, text(70, 27, label, 16, ink, 600, 'text-anchor="middle"'), color)
+# ---------- Buttons ----------
+for name, label, primary in [("portfolio", "Portfolio", True), ("linkedin", "LinkedIn", False),
+                             ("email", "Email me", False), ("resume", "Resume", False), ("kaggle", "Kaggle", False)]:
+    w = 44 + int(len(label) * 10.4)
+    fill, stroke, ink = (YEL, YEL, BG) if primary else (CARD, "#2c2c34", INK)
+    save(f"btn-{name}", w, 46, R(1, 1, w - 2, 44, fill, stroke, 12) + T(22, 29, label, cls="m", size=17, fill=ink, weight=700),
+         label, panel=False)
 
-# Project cards
-for name, title, l1, l2, stack in [
-    ("brainy", "Brainy Study Copilot", "Ask questions about your PDFs and get", "flashcards and quizzes from them.", "React, Express, MongoDB, Gemini"),
-    ("community", "Community Connect", "Clubs, events, blood donors and", "volunteering, with Stripe payments.", "React, Express, MongoDB, Firebase"),
-    ("guardian", "GuardianNest", "Book caregivers for babies, elderly", "and sick family members.", "Next.js, MongoDB, NextAuth, Stripe"),
-    ("chattala", "ChattalaT5", "Undergraduate research on translating", "Chatgaiya into Standard Bangla.", "BanglaT5, Python")]:
-    save(name, 440, 160, rect(24, 22, 36, 5, AMBER, 2) + text(24, 60, title, 22, weight=700)
-         + text(24, 90, l1, 15, MUTED) + text(24, 111, l2, 15, MUTED) + text(24, 140, stack, 13, TEAL))
+# ---------- Stat cards (shared by GitHub stats + competitive programming) ----------
+def stat_panel(name, title, note, cards, aria):
+    body = (T(48, 72, title, size=34, weight=800, extra='letter-spacing="-1" class="s up"')
+            + T(1152, 70, note, cls="m", size=14, fill=DIM, extra='text-anchor="end" class="m up"'))
+    for i, (value, l1, l2) in enumerate(cards):
+        cx, first = 48 + i * 376, i == 0
+        fill = YEL if first else CARD
+        num_fill = BG if first else INK
+        lab_fill = "#3d3b12" if first else MUTED
+        body += (f'<g class="up" style="animation-delay:{0.15 + i * 0.1:.2f}s">'
+                 + R(cx, 108, 352, 168, fill, BORDER if not first else YEL, 16)
+                 + T(cx + 22, 182, value, size=66, fill=num_fill, weight=800, extra='letter-spacing="-2.4" class="s"')
+                 + T(cx + 22, 220, l1, cls="m", size=14, fill=lab_fill)
+                 + T(cx + 22, 242, l2, cls="m", size=14, fill=lab_fill) + "</g>")
+    save(name, 1200, 316, body, aria)
 
-# Competitive programming (edit when ratings change)
-body = text(32, 42, "Competitive programming", 22, weight=700)
-for i, (site, rating, note) in enumerate([("LeetCode", 1719, "165+ solved"), ("CodeChef", 1432, "2 star"),
-                                          ("Codeforces", 1219, "Pupil, 500+ solved")]):
-    x = 32 + i * 284
-    body += (rect(x, 62, 268, 100) + text(x + 18, 90, site, 15, MUTED)
-             + text(x + 18, 128, rating, 32, AMBER, 700) + text(x + 108, 127, "max rating", 13, MUTED)
-             + text(x + 18, 150, note, 13, TEAL))
-save("cp", 900, 182, body)
+stat_panel("cp", "Competitive programming", "max ratings",
+           [("1719", "LeetCode", "165+ solved · Binary_Brawler"),
+            ("1432", "CodeChef", "2 star · binary_brawler"),
+            ("1219", "Codeforces", "Pupil · 500+ solved")],
+           "Max ratings: LeetCode 1719, CodeChef 1432, Codeforces 1219.")
 
-# Terminal
-lines = [("$ whoami", TEAL), ("CSE graduate, Premier University Chattogram (CGPA 3.92/4.00)", WHITE),
-         ("$ cat stack.txt", TEAL), ("TypeScript, React, Next.js, Node, Express, Laravel, PostgreSQL, MongoDB", WHITE),
-         ("$ cat before.txt", TEAL), ("Junior Software Engineer at Clickless; AI/ML and MERN instructor at PUCC", WHITE),
-         ("$ cat now.txt", TEAL), ("Open to software engineering, AI/ML and NMT research roles", AMBER)]
-body = "".join(f'<circle cx="{26 + i * 20}" cy="22" r="6" fill="{c}"/>' for i, c in enumerate([AMBER, TEAL, MUTED]))
-body += "".join(text(28, 60 + i * 28, s, 15, c, extra='font-family="Consolas,Menlo,monospace"') for i, (s, c) in enumerate(lines))
-save("terminal", 900, 280, body)
+# ---------- Project cards ----------
+for name, title, l1, l2, foot, linked in [
+        ("brainy", "Brainy Study Copilot", "Ask questions about your PDFs and get", "flashcards and quizzes from them.", "view repo →", True),
+        ("community", "Community Connect", "Clubs, events, blood donors and", "volunteering, with Stripe payments.", "view repo →", True),
+        ("guardian", "GuardianNest", "Book caregivers for babies, elderly", "and sick family members.", "view repo →", True),
+        ("chattala", "ChattalaT5", "Translating Chatgaiya into Standard Bangla.", "Undergraduate research · BLEU 51.60.", "BanglaT5 · Python", False)]:
+    eyebrow = "UNDERGRADUATE RESEARCH · NMT" if name == "chattala" else "FULL-STACK WEB APP"
+    body = (T(48, 60, eyebrow, cls="m", size=14, fill=YEL if name == "brainy" else DIM, weight=600, extra='letter-spacing=".5" class="m up"')
+            + T(46, 128, title, size=40, weight=800, extra='letter-spacing="-1.2" class="s up" style="animation-delay:.1s"')
+            + T(48, 162, l1, size=18, fill=MUTED, extra='class="s up" style="animation-delay:.2s"')
+            + T(48, 188, l2, size=18, fill=MUTED, extra='class="s up" style="animation-delay:.25s"')
+            + T(48, 210, foot, cls="m", size=14, fill=YEL if linked else DIM, weight=600 if linked else 400,
+                extra='class="m up" style="animation-delay:.35s"'))
+    aria = f"{title}: {l1} {l2} {foot}" if linked else "ChattalaT5: undergraduate research on Chatgaiya to Standard Bangla translation, BLEU 51.60."
+    save(name, 580, 230, body, aria)
 
-# Live GitHub data
+# ---------- Terminal ----------
+term_css = ".bl{animation:bl 1.1s steps(1) infinite}@keyframes bl{50%{opacity:0}}"
+rows = [  # (kind, text, y, fill)
+    ("cmd", "whoami", 112, INK),
+    ("outb", "nurnabi · software engineer · AI/ML & NMT researcher", 146, INK),
+    ("out", "I build web apps and research low-resource machine translation.", 180, "#b9b9c0"),
+    ("cmd", "cat now.txt", 226, INK),
+    ("arrow", "CSE graduate, Premier University Chattogram (CGPA 3.92/4.00)", 260, "#d9d9d4"),
+    ("arrow", "previously junior software engineer at Clickless; AI/ML & MERN instructor at PUCC", 294, "#d9d9d4"),
+    ("arrow", "open to software engineering, AI/ML and NMT research roles", 328, "#d9d9d4"),
+]
+body = (R(24, 24, 1152, 420, PANEL, BORDER, 14)
+        + "".join(f'<circle cx="{cx}" cy="52" r="6" fill="{c}"/>' for cx, c in [(50, "#ff6b6b"), (70, "#3a3a42"), (90, YEL)])
+        + T(600, 57, "nurnabi@github: ~", cls="m", size=14, fill=DIM, extra='text-anchor="middle"')
+        + '<line x1="24" y1="76" x2="1176" y2="76" stroke="#26262d"/>')
+delay = 0.4
+for kind, text_s, y, fill in rows:
+    steps = max(12, min(40, len(text_s)))
+    cname = f"ty{steps}"
+    if f".ty{steps}{{" not in term_css:
+        term_css += f".ty{steps}{{animation:ty .5s steps({steps}) both}}"
+    inner = ""
+    if kind == "cmd":
+        inner = T(64, y, "$", cls="m", size=18, fill=YEL, weight=700) + T(90, y, text_s, cls="m", size=18, fill=fill, weight=700)
+    elif kind == "arrow":
+        inner = T(64, y, "→", cls="m", size=18, fill=DIM, weight=700) + T(90, y, text_s, cls="m", size=18, fill=fill)
+    elif kind == "outb":
+        inner = T(64, y, text_s, cls="m", size=18, fill=fill, weight=700)
+    else:
+        inner = T(64, y, text_s, cls="m", size=18, fill=fill)
+    body += f'<g class="{cname}" style="animation-delay:{delay:.2f}s">{inner}</g>'
+    delay += 0.35
+body += (f'<g class="{cname}" style="animation-delay:{delay:.2f}s">'
+         + T(64, 374, "$", cls="m", size=18, fill=YEL, weight=700)
+         + f'<rect x="90" y="359" width="11" height="20" fill="{YEL}" class="bl"/></g>')
+term_css += "@keyframes ty{from{clip-path:inset(0 100% 0 0)}}"
+save("terminal", 1200, 468, body,
+     "whoami: nurnabi, software engineer, AI/ML and NMT researcher. CSE graduate of Premier University Chattogram, CGPA 3.92/4.00. Previously junior software engineer at Clickless and AI/ML and MERN instructor at PUCC. Open to software engineering, AI/ML and NMT research roles.",
+     extra_css=term_css)
+
+# ---------- Live GitHub data ----------
 token = os.environ.get("GITHUB_TOKEN")
 if not token:
-    for n, h in [("stats", 130), ("heatmap", 184), ("months", 200)]:
-        save(n, 900, h, text(450, h / 2, "Run the GitHub Action to draw this", 16, MUTED, extra='text-anchor="middle"'))
+    stat_panel("stats", "On GitHub", "redrawn every night",
+               [("—", "contributions in", "the last year"),
+                ("—", "my most productive", "month, past year"),
+                ("—", "my record for", "a single day")],
+               "My GitHub numbers.")
+    for name, h, title in [("heatmap", 490, "Contributions per day"), ("months", 370, "Contributions per month")]:
+        save(name, 1200, h, T(48, 72, title, size=34, weight=800, extra='letter-spacing="-1" class="s up"')
+             + T(600, h / 2 + 40, "redrawn every night by the GitHub Action", cls="m", size=16, fill=DIM, extra='text-anchor="middle"'),
+             "My GitHub numbers.")
     raise SystemExit
 
 query = """query($u:String!){user(login:$u){
@@ -75,44 +170,75 @@ cal = user["contributionsCollection"]["contributionCalendar"]
 weeks = [w["contributionDays"] for w in cal["weeks"]]
 days = [d for w in weeks for d in w]
 
-streak = best = 0
-for d in days:
-    streak = streak + 1 if d["contributionCount"] else 0
-    best = max(best, streak)
-current = 0
-for i, d in enumerate(reversed(days)):
-    if d["contributionCount"]: current += 1
-    elif i: break  # an empty today does not break the streak
-
-body = ""
-for i, (value, label) in enumerate([(cal["totalContributions"], "contributions, past year"),
-        (current, "day current streak"), (best, "day best streak, past year"),
-        (user["repositories"]["totalCount"], "public repositories")]):
-    x = 20 + i * 218
-    body += rect(x, 20, 206, 90) + text(x + 18, 65, value, 34, AMBER, 700) + text(x + 18, 92, label, 13, MUTED)
-save("stats", 900, 130, body)
-
-recent = weeks[-26:]
-peak = max([d["contributionCount"] for w in recent for d in w] + [1])
-body = text(32, 36, "Contributions per day, last 6 months", 18, weight=700)
-for x, w in enumerate(recent):
-    for d in w:
-        row = dt.date.fromisoformat(d["date"]).isoweekday() % 7
-        n = d["contributionCount"]
-        fill = PANEL if n == 0 else TEAL
-        op = 1 if n == 0 else 0.35 + 0.65 * n / peak
-        body += rect(32 + x * 32, 52 + row * 17, 28, 13, fill, 3, f'opacity="{op:.2f}"')
-save("heatmap", 900, 184, body)
-
 months = {}
 for d in days:
     months[d["date"][:7]] = months.get(d["date"][:7], 0) + d["contributionCount"]
+best_month_key, best_month_val = max(months.items(), key=lambda kv: kv[1])
+best_month_date = dt.date.fromisoformat(best_month_key + "-01")
+best_day = max(days, key=lambda d: d["contributionCount"])
+best_day_date = dt.date.fromisoformat(best_day["date"])
+today = dt.date.today()
+today_s = f"{today.day} {today.strftime('%b %Y')}"
+
+stat_panel("stats", "On GitHub", f"redrawn every night · {today_s}",
+           [(f"{cal['totalContributions']:,}", "contributions in", "the last year"),
+            (f"{best_month_val:,}", "my most productive month,", best_month_date.strftime("%B %Y")),
+            (f"{best_day['contributionCount']:,}", "my record for a single day,", f"{best_day_date.day} {best_day_date.strftime('%b %Y')}")],
+           f"On GitHub: {cal['totalContributions']:,} contributions in the last year, {best_month_val:,} in my most productive month ({best_month_date.strftime('%B %Y')}), {best_day['contributionCount']:,} as my record for a single day.")
+
+# Heatmap: last 26 weeks, big cells, yellow scale, count inside
+recent = weeks[-26:]
+peak = max([d["contributionCount"] for w in recent for d in w] + [1])
+total6 = sum(d["contributionCount"] for w in recent for d in w)
+body = (f'<text x="48" y="72" class="s up" font-size="34" font-weight="800" letter-spacing="-1" fill="{YEL}">{total6:,}'
+        f'<tspan fill="{INK}" font-size="22" font-weight="600" letter-spacing="0" dx="10">contributions in the last 6 months</tspan></text>')
+prev_month = None
+for col, w in enumerate(recent):
+    x = 48 + col * 42.4
+    week_start = dt.date.fromisoformat(w[0]["date"])
+    if week_start.month != prev_month:
+        body += T(x, 112, week_start.strftime("%b"), cls="m", size=14, fill=MUTED)
+        prev_month = week_start.month
+    for row, d in enumerate(w):
+        n, yy = d["contributionCount"], 128 + row * 42.4
+        if n == 0:
+            fill, ink, fs = "#17171c", None, 12
+        elif n <= peak * 0.25:
+            fill, ink, fs = "#3a380f", "#d8d39a", 12
+        elif n <= peak * 0.5:
+            fill, ink, fs = "#6e6a12", INK, 12
+        elif n <= peak * 0.75:
+            fill, ink, fs = "#b8b20c", BG, 12
+        else:
+            fill, ink, fs = YEL, BG, 12 if n < 100 else 11
+        body += f'<g class="pop" style="animation-delay:{col * 0.025:.3f}s">' + R(x, yy, 38, 38, fill, None, 7)
+        if ink:
+            body += T(x + 19, yy + 24, n, cls="m", size=fs, fill=ink, weight=600, extra='text-anchor="middle"')
+        body += "</g>"
+body += T(48, 466, "contributions per day", cls="m", size=14, fill=DIM)
+body += T(990, 466, "less", cls="m", size=14, fill=DIM, extra='text-anchor="end"')
+for i, c in enumerate(["#17171c", "#3a380f", "#6e6a12", "#b8b20c", YEL]):
+    body += R(1000 + i * 22, 453, 16, 16, c, None, 4)
+body += T(1112, 466, "more", cls="m", size=14, fill=DIM)
+save("heatmap", 1200, 490, body, f"{total6:,} contributions in the last 6 months, shown per day.",
+     extra_css=".pop{transform-box:fill-box;transform-origin:center;animation:pop .45s cubic-bezier(.34,1.56,.64,1) both}@keyframes pop{from{opacity:0;transform:scale(.4)}}")
+
+# Months: last 12, baseline, growing bars, peak in yellow
 last = list(months.items())[-12:]
-top = max([v for _, v in last] + [1])
-body = text(32, 36, "Contributions per month, last 12 months", 18, weight=700)
+vals = [v for _, v in last]
+lo, hi = min(vals), max(vals)
+body = (f'<text x="48" y="72" class="s up" font-size="34" font-weight="800" letter-spacing="-1" fill="{INK}">From {lo:,} to '
+        f'<tspan fill="{YEL}">{hi:,}</tspan> a month</text>'
+        '<line x1="48" y1="300.5" x2="1152" y2="300.5" stroke="#26262d"/>')
 for i, (m, v) in enumerate(last):
-    x, h = 36 + i * 70, 100 * v / top
-    mid = 'text-anchor="middle"'
-    body += (rect(x, 166 - h, 48, max(h, 2), TEAL, 4) + text(x + 24, 158 - h, v, 12, WHITE, extra=mid)
-             + text(x + 24, 186, dt.date.fromisoformat(m + "-01").strftime("%b"), 13, MUTED, extra=mid))
-save("months", 900, 200, body)
+    x, h = 60 + i * 92.5, max(190 * v / hi, 3)
+    d0 = dt.date.fromisoformat(m + "-01")
+    body += (f'<rect x="{x}" y="{300 - h}" width="66" height="{h}" rx="6" fill="{YEL if v == hi else "#2e2e36"}" '
+             f'class="bar" style="animation-delay:{0.10 + i * 0.06:.2f}s"/>'
+             + T(x + 33, 290 - h, f"{v:,}", cls="m", size=14, fill=YEL if v == hi else "#d9d9d4", weight=600,
+                 extra=f'text-anchor="middle" class="m up" style="animation-delay:{0.50 + i * 0.06:.2f}s"')
+             + T(x + 33, 326, d0.strftime("%b"), cls="m", size=14, fill=MUTED, extra='text-anchor="middle"'))
+    if i == len(last) - 1:
+        body += T(x + 33, 346, "so far", cls="m", size=12, fill=DIM, extra='text-anchor="middle"')
+save("months", 1200, 370, body, f"Contributions per month over the last 12 months, from {lo:,} to {hi:,}.",
+     extra_css=".bar{transform-box:fill-box;transform-origin:bottom;animation:gr .9s cubic-bezier(.2,.8,.2,1) both}@keyframes gr{from{transform:scaleY(0)}}")

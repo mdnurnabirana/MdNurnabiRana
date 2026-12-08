@@ -1,0 +1,22 @@
+name: Draw profile
+on:
+  schedule:
+    - cron: "0 18 * * *"   # midnight in Bangladesh
+  workflow_dispatch:
+  push:
+    paths: ["scripts/**", ".github/workflows/profile.yml"]
+permissions:
+  contents: write
+jobs:
+  draw:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python scripts/build.py
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add img
+          git diff --cached --quiet || (git commit -m "Redraw profile" && git push)

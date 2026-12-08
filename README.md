@@ -1,114 +1,36 @@
-<!-- ===================== COVER ===================== -->
-<p align="center">
-  <img src="./cover.png" alt="Cover Image" />
-</p>
-
-<h1 align="center">Hi 👋, I'm Md. Nurnabi Rana</h1>
+<a href="https://md-nurnabi-rana.vercel.app/"><img src="img/hero.svg" width="100%" alt="Md. Nurnabi Rana, software engineer building web apps, with AI/ML and NMT research."></a>
 
 <p align="center">
-  <img src="https://readme-typing-svg.herokuapp.com?color=36BCF7FF&lines=Aspiring+Software+Engineer;Competitive+Programmer;Machine+Learning+Enthusiast&center=true&width=500&height=45" alt="typing" />
+  <a href="https://md-nurnabi-rana.vercel.app/"><img src="img/btn-portfolio.svg" height="40" alt="Portfolio"></a>
+  <a href="https://www.linkedin.com/in/md-nurnabi-rana-/"><img src="img/btn-linkedin.svg" height="40" alt="LinkedIn"></a>
+  <a href="mailto:mdnurnabirana.cse@gmail.com"><img src="img/btn-email.svg" height="40" alt="Email me"></a>
+  <a href="https://drive.google.com/file/d/1pePTtcFgQ8SCVFSKywQx2MPSTQAGSceJ/view"><img src="img/btn-resume.svg" height="40" alt="Resume"></a>
+  <a href="https://www.kaggle.com/mdnurnabirana"><img src="img/btn-kaggle.svg" height="40" alt="Kaggle"></a>
 </p>
 
-<!-- ===================== CONNECT WITH ME ===================== -->
-## 🌐 Connect with Me
+<p>
+  <a href="https://github.com/mdnurnabirana/Brainy-Study-Copilot"><img src="img/brainy.svg" width="49%" alt="Brainy Study Copilot"></a>
+  <a href="https://github.com/mdnurnabirana/Community-Connect-Client"><img src="img/community.svg" width="49%" alt="Community Connect"></a>
+  <a href="https://github.com/mdnurnabirana/GuardianNest"><img src="img/guardian.svg" width="49%" alt="GuardianNest"></a>
+  <img src="img/chattala.svg" width="49%" alt="ChattalaT5: undergraduate research on dialect translation">
+</p>
+
 <p align="center">
-  <a href="https://www.linkedin.com/in/md-nurnabi-rana-/" target="_blank" title="LinkedIn">
-    <img src="https://img.shields.io/badge/LinkedIn-0077B5?logo=linkedin&logoColor=white&style=for-the-badge&logoWidth=20" height="40"/>
-  </a>
-  &nbsp;
-  <a href="https://github.com/mdnurnabirana" target="_blank" title="GitHub">
-    <img src="https://img.shields.io/badge/GitHub-181717?logo=github&logoColor=white&style=for-the-badge&logoWidth=20" height="40"/>
-  </a>
-  &nbsp;
-  <a href="https://www.facebook.com/mdNurnabiRana00/" target="_blank" title="Facebook">
-    <img src="https://img.shields.io/badge/Facebook-1877F2?logo=facebook&logoColor=white&style=for-the-badge&logoWidth=20" height="40"/>
-  </a>
-  &nbsp;
-  <a href="https://kaggle.com/mdnurnabirana" target="_blank" title="Kaggle">
-    <img src="https://img.shields.io/badge/Kaggle-20BEFF?logo=kaggle&logoColor=white&style=for-the-badge&logoWidth=20" height="40"/>
-  </a>
-  &nbsp;
-  <a href="https://wa.me/01305592904" target="_blank" title="WhatsApp">
-    <img src="https://img.shields.io/badge/WhatsApp-25D366?logo=whatsapp&logoColor=white&style=for-the-badge&logoWidth=20" height="40"/>
-  </a>
-  &nbsp;
-  <a href="https://md-nurnabi-rana.netlify.app/" target="_blank" title="Portfolio">
-    <img src="https://img.shields.io/badge/Portfolio-00C7B7?logo=googlesites&logoColor=white&style=for-the-badge&logoWidth=20" height="40"/>
-  </a>
-  &nbsp;
-  <a href="https://drive.google.com/file/d/1pePTtcFgQ8SCVFSKywQx2MPSTQAGSceJ/view" target="_blank" title="Resume">
-    <img src="https://img.shields.io/badge/Resume-F4B400?logo=file&logoColor=white&style=for-the-badge&logoWidth=20" height="40"/>
-  </a>
+  Live demos: <a href="https://brainystudycopilot.netlify.app/">Brainy</a> |
+  <a href="https://community-connect-bd.web.app/">Community Connect</a> |
+  <a href="https://guardiannest.vercel.app/">GuardianNest</a>
 </p>
 
----
-## 💫 About Me
-Hi - I’m **Md. Nurnabi Rana**, an **Aspiring Software Engineer** and **Competitive Programmer**.
-
-Recently graduated with a **BSc in Computer Science & Engineering** from Premier University, Chattogram.
-
-I build **efficient, scalable web apps**, solve **complex algorithms**, and explore **Machine Learning & AI**.  
-I aspire to deliver high-impact solutions through **dedication, clean code, and continuous learning**.
-
-🎯 Goal: Professional **Software Engineer**  
-🧠 Strength: **Problem Solving & Algorithms** 
-
----
-## 💻 Tech Stack
-
-<table align="center">
-  <tr>
-    <td align="center" width="50%">
-      <h4>🧠 Programming Languages</h4>
-      <img src="https://skillicons.dev/icons?i=c,cpp,python,js&perline=6" />
-    </td>
-    <td align="center" width="50%">
-      <h4>🎨 Frontend</h4>
-      <img src="https://skillicons.dev/icons?i=html,css,tailwind,react,nextjs&perline=5" />
-    </td>
-  </tr>
-  <tr>
-    <td align="center" width="50%">
-      <h4>⚙️ Backend</h4>
-      <img src="https://skillicons.dev/icons?i=nodejs,express,php,laravel&perline=4" />
-    </td>
-    <td align="center" width="50%">
-      <h4>🗄️ Databases</h4>
-      <img src="https://skillicons.dev/icons?i=mysql,postgres,mongodb&perline=3" />
-    </td>
-  </tr>
-  <tr>
-    <td align="center" width="50%">
-      <h4>🔧 Version Control & Tools</h4>
-      <img src="https://skillicons.dev/icons?i=git,github,vscode,postman&perline=4" />
-    </td>
-    <td align="center" width="50%"></td>
-  </tr>
-</table>
-
----
-## 📊 GitHub Activity
+<img src="img/cp.svg" width="100%" alt="Max ratings: LeetCode 1719, CodeChef 1432, Codeforces 1219">
 <p align="center">
-  <img src="https://github-readme-activity-graph.vercel.app/graph?username=mdnurnabirana&theme=react-dark&hide_border=false" alt="Activity Graph" />
+  <a href="https://leetcode.com/Binary_Brawler">LeetCode</a> |
+  <a href="https://www.codechef.com/users/binary_brawler">CodeChef</a> |
+  <a href="https://codeforces.com/profile/The_Binary_Brawler">Codeforces</a>
 </p>
 
----
-## 🔥 GitHub Streak
-<p align="center">
-  <img src="./streak.svg" alt="GitHub Streak Stats" />
-</p>
+<img src="img/terminal.svg" width="100%" alt="CSE graduate, full-stack developer, open to software engineering, AI/ML and NMT research roles">
+<img src="img/stats.svg" width="100%" alt="My GitHub numbers">
+<img src="img/heatmap.svg" width="100%" alt="Contributions per day, last 6 months">
+<img src="img/months.svg" width="100%" alt="Contributions per month, last 12 months">
 
----
-## 🔥 GitHub Stats
-<div align="center">
-  <img src="http://github-profile-summary-cards.vercel.app/api/cards/most-commit-language?username=mdnurnabirana&theme=react" />
-  <img src="http://github-profile-summary-cards.vercel.app/api/cards/repos-per-language?username=mdnurnabirana&theme=react" />
-  <img src="http://github-profile-summary-cards.vercel.app/api/cards/stats?username=mdnurnabirana&theme=react" />
-  <img src="http://github-profile-summary-cards.vercel.app/api/cards/productive-time?username=mdnurnabirana&theme=react&utcOffset=6" />
-  <img src="http://github-profile-summary-cards.vercel.app/api/cards/profile-details?username=mdnurnabirana&theme=react" />
-</div>
-
----
-<p align="center">
-  <i>“Consistency, curiosity, and clean code — that’s how I build.”</i>
-</p>
+<p align="center"><sub>Charts are redrawn every night by a GitHub Action.</sub></p>

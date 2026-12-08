@@ -1,4 +1,4 @@
-import json, os, re, datetime as dt, urllib.request
+import base64, json, os, re, datetime as dt, urllib.request
 from html import escape
 
 USER = "mdnurnabirana"
@@ -183,20 +183,30 @@ def orbit_node(name, slug, dur, ring_clockwise, angle, show_label=True):
             + f'<g><animateTransform attributeName="transform" type="rotate" from="{frm}" to="{to}" dur="{dur}s" repeatCount="indefinite"/>{glyph}'
             + (T(0, 40, name, cls="m", size=11, fill=MUTED, extra='text-anchor="middle"') if show_label else "") + "</g>")  # label inside the counter-rotating group: always horizontal
 
-CX, CY = 600, 268
+def hub_photo():
+    try:
+        data = urllib.request.urlopen(
+            urllib.request.Request(f"https://github.com/{USER}.png?size=320", headers={"User-Agent": "profile-builder"}),
+            timeout=15).read()
+        return "data:image/jpeg;base64," + base64.b64encode(data).decode()
+    except Exception as e:
+        print(f"avatar fetch failed: {e}")
+        return ""
+
+CX, CY = 600, 372
 RINGS = [  # radius, duration (s, ~17px/s tangential), clockwise, start angle, skills
-    (92, 34, True, -90, [("TypeScript", "typescript"), ("React.js", "react"), ("Next.js", "nextdotjs"),
-                         ("Node.js", "nodedotjs"), ("PostgreSQL", "postgresql")]),
-    (156, 56, False, 20, [("JavaScript", "javascript"), ("Tailwind CSS", "tailwindcss"), ("Python", "python"),
+    (112, 42, True, -90, [("TypeScript", "typescript"), ("React.js", "react"), ("Next.js", "nextdotjs"),
+                          ("Node.js", "nodedotjs"), ("PostgreSQL", "postgresql")]),
+    (190, 70, False, 20, [("JavaScript", "javascript"), ("Tailwind CSS", "tailwindcss"), ("Python", "python"),
                           ("Express.js", "express"), ("MongoDB", "mongodb"), ("Redux", "redux"), ("GitHub", "github")]),
-    (218, 80, True, 65, [("C", "c"), ("C++", "cplusplus"), ("HTML5", "html5"), ("CSS3", "css"), ("PHP", "php"),
+    (268, 100, True, 65, [("C", "c"), ("C++", "cplusplus"), ("HTML5", "html5"), ("CSS3", "css"), ("PHP", "php"),
                          ("Laravel", "laravel"), ("MySQL", "mysql"), ("Context API", "react"), ("Git", "git")]),
 ]
 body = (T(48, 72, "My tech", size=34, weight=800, extra='letter-spacing="-1" class="s up"')
         + T(1152, 70, "21 skills · three orbits", cls="m", size=14, fill=DIM,
             extra='text-anchor="end" class="m up" style="animation-delay:.15s"')
         + f'<text x="{CX}" y="{CY + 62}" class="s" font-size="190" font-weight="800" letter-spacing="-6" fill="none" stroke="#1b1b21" text-anchor="middle">stack</text>')
-for r in (92, 156, 218):
+for r in (112, 190, 268):
     body += f'<circle cx="{CX}" cy="{CY}" r="{r}" fill="none" stroke="#26262d" stroke-dasharray="1 7"/>'
 for ri, (r, dur, clockwise, start, skills) in enumerate(RINGS):
     sf, st = (f"0 {CX} {CY}", f"360 {CX} {CY}") if clockwise else (f"360 {CX} {CY}", f"0 {CX} {CY}")
@@ -204,17 +214,25 @@ for ri, (r, dur, clockwise, start, skills) in enumerate(RINGS):
     for i, (name, slug) in enumerate(skills):
         a = start + i * 360 / len(skills)
         items += (f'<g transform="translate({CX} {CY}) rotate({a:.1f}) translate(0 {-r})">'
-                  + orbit_node(name, slug, dur, clockwise, a, show_label=r > 100) + "</g>")
+                  + orbit_node(name, slug, dur, clockwise, a) + "</g>")
     body += (f'<g class="up" style="animation-delay:{0.15 + ri * 0.12:.2f}s">'
              + f'<g><animateTransform attributeName="transform" type="rotate" from="{sf}" to="{st}" dur="{dur}s" repeatCount="indefinite"/>{items}</g></g>')
+photo = hub_photo()
+globe = ('<g fill="none" stroke="#0e0e11" stroke-width="2.5">'
+         '<circle cx="0" cy="0" r="36"/>'
+         '<ellipse cx="0" cy="0" rx="17" ry="36"/>'
+         '<ellipse cx="0" cy="0" rx="36" ry="13"/>'
+         '<line x1="-36" y1="0" x2="36" y2="0"/><line x1="-31" y1="-17" x2="31" y2="-17"/><line x1="-31" y1="17" x2="31" y2="17"/></g>')
+hub_img = (f'<clipPath id="hubc"><circle cx="0" cy="0" r="54"/></clipPath>'
+           f'<image href="{photo}" x="-54" y="-54" width="108" height="108" preserveAspectRatio="xMidYMid slice" clip-path="url(#hubc)"/>') if photo else ""
 body += (f'<g transform="translate({CX} {CY})"><g>'
-         '<animateTransform attributeName="transform" type="scale" values="1;1.05;1" dur="4s" repeatCount="indefinite"/>'
-         + f'<circle cx="0" cy="0" r="62" fill="none" stroke="{YEL}" stroke-opacity=".35" stroke-dasharray="2 5"/>'
-         + R(-48, -48, 96, 96, YEL, None, 28)
-         + T(0, 10, "</>", size=28, fill=BG, weight=800, extra='text-anchor="middle"') + "</g></g>")
+         '<animateTransform attributeName="transform" type="scale" values="1;1.04;1" dur="4s" repeatCount="indefinite"/>'
+         + f'<circle cx="0" cy="0" r="66" fill="none" stroke="{YEL}" stroke-opacity=".35" stroke-dasharray="2 5"/>'
+         + R(-54, -54, 108, 108, YEL, None, 54) + globe + hub_img
+         + f'<circle cx="0" cy="0" r="54" fill="none" stroke="{YEL}" stroke-width="3"/></g></g>')
 body += (f'<text x="36" y="{CY}" transform="rotate(-90 36 {CY})" class="m" font-size="12" fill="{DIM}" letter-spacing="3" text-anchor="middle">21 SKILLS · THREE ORBITS · SLOW DRIFT</text>'
          + f'<text x="1164" y="{CY}" transform="rotate(90 1164 {CY})" class="m" font-size="12" fill="{DIM}" letter-spacing="3" text-anchor="middle">OPEN TO SOFTWARE &amp; RESEARCH ROLES</text>')
-save("tech-orbit", 1200, 560, body,
+save("tech-orbits", 1200, 720, body,
      "My tech: three orbits of skills — TypeScript, React.js, Next.js, Node.js, PostgreSQL; JavaScript, Tailwind CSS, Python, Express.js, MongoDB, Redux, GitHub; C, C++, HTML5, CSS3, PHP, Laravel, MySQL, Context API, Git.")
 
 

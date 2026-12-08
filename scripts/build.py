@@ -146,29 +146,64 @@ save("terminal", 1200, 468, body,
      "whoami: nurnabi, software engineer, AI/ML and NMT researcher. CSE graduate of Premier University Chattogram, CGPA 3.92/4.00. Previously junior software engineer at Clickless and AI/ML and MERN instructor at PUCC. Open to software engineering, AI/ML and NMT research roles.",
      extra_css=term_css)
 
-# ---------- My tech ----------
-body = T(48, 72, "My tech", size=34, weight=800, extra='letter-spacing="-1" class="s up"')
-delay, y = 0.10, 100
-for label, skills in [
-        ("PROGRAMMING", ["C", "C++", "Python", "JavaScript", "TypeScript"]),
-        ("FRONTEND", ["HTML5", "CSS3", "Tailwind CSS", "React.js", "Next.js"]),
-        ("BACKEND", ["Node.js", "Express.js", "PHP", "Laravel"]),
-        ("DATABASES", ["MySQL", "PostgreSQL", "MongoDB"]),
-        ("STATE", ["Redux", "Context API"]),
-        ("VERSION CONTROL", ["Git", "GitHub"])]:
-    body += T(48, y + 23, label, cls="m", size=14, fill=MUTED, weight=600,
-              extra=f'letter-spacing=".5" class="m up" style="animation-delay:{delay:.2f}s"')
-    x = 272
-    for s in skills:
-        w = 30 + int(len(s) * 8.6)
-        body += (f'<g class="pop" style="animation-delay:{delay:.2f}s">'
-                 + R(x, y, w, 36, CARD, "#2c2c34", 18)
-                 + T(x + 15, y + 23, s, cls="m", size=14) + "</g>")
-        x, delay = x + w + 10, delay + 0.05
-    y += 52
-save("tech", 1200, 440, body,
-     "My tech: C, C++, Python, JavaScript, TypeScript. HTML5, CSS3, Tailwind CSS, React.js, Next.js. Node.js, Express.js, PHP, Laravel. MySQL, PostgreSQL, MongoDB. Redux, Context API. Git and GitHub.",
-     extra_css=".pop{transform-box:fill-box;transform-origin:center;animation:pop .45s cubic-bezier(.34,1.56,.64,1) both}@keyframes pop{from{opacity:0;transform:scale(.4)}}")
+# ---------- My tech: three infinite marquee lanes with icon tiles ----------
+def chip(x, y, name, abbr, bgc, ink):
+    w = 70 + int(len(name) * 9.2)
+    fs = 11 if len(abbr) <= 2 else 9
+    return (R(x, y, w, 48, CARD, "#2c2c34", 24)
+            + R(x + 11, y + 11, 26, 26, bgc, None, 7)
+            + T(x + 24, y + 28, abbr, cls="s", size=fs, fill=ink, weight=800, extra='text-anchor="middle"')
+            + T(x + 48, y + 30, name, size=16, fill=INK, weight=600)), w
+
+LANES = [
+    ("PROGRAMMING LANGUAGES", 118, False, [
+        ("C", "C", "#649ad2", "#0e0e11"), ("C++", "C++", "#00599c", "#f1f1ec"),
+        ("Python", "Py", "#3776ab", "#f1f1ec"), ("JavaScript", "JS", "#f7df1e", "#0e0e11"),
+        ("TypeScript", "TS", "#3178c6", "#f1f1ec")]),
+    ("FRONTEND · STATE", 200, True, [
+        ("HTML5", "<>", "#e34f26", "#f1f1ec"), ("CSS3", "#", "#1572b6", "#f1f1ec"),
+        ("Tailwind CSS", "TW", "#06b6d4", "#0e0e11"), ("React.js", "Re", "#61dafb", "#0e0e11"),
+        ("Next.js", "N", "#f1f1ec", "#0e0e11"), ("Redux", "Rx", "#764abc", "#f1f1ec"),
+        ("Context API", "Cx", "#61dafb", "#0e0e11")]),
+    ("BACKEND · DATABASES · TOOLS", 282, False, [
+        ("Node.js", "N", "#5fa04e", "#0e0e11"), ("Express.js", "Ex", "#f1f1ec", "#0e0e11"),
+        ("PHP", "php", "#777bb4", "#f1f1ec"), ("Laravel", "L", "#ff2d20", "#f1f1ec"),
+        ("MySQL", "My", "#00758f", "#f1f1ec"), ("PostgreSQL", "Pg", "#336791", "#f1f1ec"),
+        ("MongoDB", "M", "#47a248", "#0e0e11"), ("Git", "G", "#f05032", "#f1f1ec"),
+        ("GitHub", "Gh", "#f1f1ec", "#0e0e11")]),
+]
+body = (T(48, 72, "My tech", size=34, weight=800, extra='letter-spacing="-1" class="s up"')
+        + T(1152, 70, "22 skills · scrolls forever", cls="m", size=14, fill=DIM,
+            extra='text-anchor="end" class="m up" style="animation-delay:.15s"'))
+tech_css = ""
+for li, (label, y, reverse, skills) in enumerate(LANES):
+    widths, seq_w = [], 0
+    for name, *_ in skills:
+        w = 70 + int(len(name) * 9.2)
+        widths.append(w)
+        seq_w += w + 14  # distance between the starts of consecutive copies
+    dur = seq_w / 110
+    anim = f"sl{li}"
+    tech_css += (f".{anim}{{animation:{anim} {dur:.1f}s linear infinite"
+                 + (" reverse" if reverse else "") + "}"
+                 f"@keyframes {anim}{{to{{transform:translateX(-{seq_w}px)}}}}")
+    body += T(48, y - 12, label, cls="m", size=13, fill=MUTED, weight=600,
+              extra=f'letter-spacing=".5" class="m up" style="animation-delay:{0.15 + li * 0.1:.2f}s"')
+    track, x = "", 48
+    for _ in range(3):  # 3 copies tiled end-to-end: seamless loop at any shift
+        for (name, abbr, bgc, ink), w in zip(skills, widths):
+            chip_svg, _ = chip(x, y, name, abbr, bgc, ink)
+            track += chip_svg
+            x += w + 14
+    body += f'<g class="up" style="animation-delay:{0.2 + li * 0.1:.2f}s"><g class="{anim}">{track}</g></g>'
+body += ('<defs><linearGradient id="fd" x1="0" y1="0" x2="1" y2="0">'
+         f'<stop offset="0" stop-color="{BG}"/><stop offset=".07" stop-color="{BG}" stop-opacity="0"/>'
+         f'<stop offset=".93" stop-color="{BG}" stop-opacity="0"/><stop offset="1" stop-color="{BG}"/>'
+         '</linearGradient></defs>'
+         + "".join(f'<rect x="0" y="{yy - 4}" width="1200" height="56" fill="url(#fd)"/>' for yy in (118, 200, 282)))
+save("tech", 1200, 372, body,
+     "My tech: C, C++, Python, JavaScript, TypeScript. HTML5, CSS3, Tailwind CSS, React.js, Next.js, Redux, Context API. Node.js, Express.js, PHP, Laravel, MySQL, PostgreSQL, MongoDB, Git, GitHub.",
+     extra_css=tech_css)
 
 # ---------- Live GitHub data ----------
 token = os.environ.get("GITHUB_TOKEN")
